@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biologiya Test App 🌿</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2d6a4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BioTest">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a472a,#2d6a4f,#40916c);min-height:100vh;color:#fff}
+.screen{display:none;min-height:100vh;padding:20px;flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex}
+/* LOGIN */
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(15px);border-radius:24px;padding:35px 30px;width:100%;max-width:420px;border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.logo{font-size:4rem;text-align:center;margin-bottom:10px}
+h1{text-align:center;font-size:1.8rem;margin-bottom:5px}
+.sub{text-align:center;color:rgba(255,255,255,.7);margin-bottom:25px;font-size:.9rem}
+input{width:100%;padding:14px 18px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;margin-bottom:12px;outline:none;transition:.3s}
+input::placeholder{color:rgba(255,255,255,.6)}
+input:focus{border-color:#74c69d;background:rgba(255,255,255,.2)}
+.btn{width:100%;padding:15px;border-radius:14px;border:none;font-size:1.1rem;font-weight:700;cursor:pointer;transition:.3s;margin-top:5px}
+.btn-green{background:linear-gradient(135deg,#52b788,#2d6a4f);color:#fff;box-shadow:0 5px 20px rgba(82,183,136,.4)}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(82,183,136,.5)}
+.btn-outline{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.3)!important;margin-top:10px}
+/* HOME */
+.home-header{text-align:center;margin-bottom:25px;width:100%;max-width:500px}
+.user-info{background:rgba(255,255,255,.12);border-radius:16px;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:500px;margin-bottom:20px;border:1px solid rgba(255,255,255,.2)}
+.user-info .name{font-weight:700;font-size:1.1rem}
+.user-info .score{font-size:1.5rem;font-weight:700;color:#74c69d}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:500px}
+.menu-card{background:rgba(255,255,255,.12);border-radius:18px;padding:20px;text-align:center;cursor:pointer;transition:.3s;border:2px solid rgba(255,255,255,.15)}
+.menu-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+.menu-card .icon{font-size:2.5rem;margin-bottom:8px}
+.menu-card .title{font-weight:700;font-size:.95rem}
+.menu-card .desc{font-size:.75rem;color:rgba(255,255,255,.7);margin-top:4px}
+/* FAN TANLASH */
+.fan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px;margin-bottom:20px}
+.fan-card{background:rgba(255,255,255,.12);border-radius:16px;padding:16px;text-align:center;cursor:pointer;transition:.3s;border:2px solid rgba(255,255,255,.15)}
+.fan-card:hover,.fan-card.sel{background:rgba(116,198,157,.3);border-color:#74c69d;transform:scale(1.03)}
+.fan-card .fi{font-size:2rem;margin-bottom:5px}
+.fan-card .fn{font-size:.8rem;font-weight:600}
+/* TEST */
+.test-header{width:100%;max-width:500px;margin-bottom:15px}
+.progress-bar{width:100%;height:8px;background:rgba(255,255,255,.2);border-radius:10px;margin-bottom:15px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#52b788,#74c69d);border-radius:10px;transition:width .4s}
+.hud{display:flex;justify-content:space-between;margin-bottom:10px}
+.hud-box{background:rgba(255,255,255,.15);border-radius:10px;padding:6px 14px;text-align:center}
+.hud-box .lbl{font-size:.6rem;color:rgba(255,255,255,.7);text-transform:uppercase}
+.hud-box .val{font-size:1.1rem;font-weight:700;color:#74c69d}
+.q-box{background:rgba(255,255,255,.12);border-radius:20px;padding:25px;width:100%;max-width:500px;margin-bottom:15px;border:1px solid rgba(255,255,255,.2)}
+.q-num{font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:8px}
+.q-text{font-size:1.1rem;font-weight:600;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
+.opt-btn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 10px;color:#fff;font-size:.95rem;cursor:pointer;transition:.3s;text-align:left}
+.opt-btn:hover:not(:disabled){background:rgba(116,198,157,.25);border-color:#74c69d}
+.opt-btn.correct{background:rgba(40,167,69,.3);border-color:#28a745}
+.opt-btn.wrong{background:rgba(220,53,69,.3);border-color:#dc3545}
+/* NATIJA */
+.result-box{text-align:center;width:100%;max-width:500px}
+.result-emoji{font-size:5rem;margin-bottom:10px}
+.result-score{font-size:4rem;font-weight:700;color:#74c69d}
+.result-stars{font-size:2.5rem;margin:10px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat-box{background:rgba(255,255,255,.12);border-radius:14px;padding:12px;text-align:center}
+.stat-box .sn{font-size:1.8rem;font-weight:700;color:#74c69d}
+.stat-box .sl{font-size:.7rem;color:rgba(255,255,255,.7)}
+/* REYTING */
+.top-list{width:100%;max-width:500px}
+.top-item{background:rgba(255,255,255,.12);border-radius:14px;padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.15)}
+.top-item.me{background:rgba(116,198,157,.2);border-color:#74c69d}
+.top-medal{font-size:1.8rem;min-width:35px;text-align:center}
+.top-info{flex:1}
+.top-name{font-weight:700;font-size:.95rem}
+.top-stats{font-size:.75rem;color:rgba(255,255,255,.65);margin-top:2px}
+.top-score{font-size:1.3rem;font-weight:700;color:#74c69d}
+.back-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 20px;color:#fff;cursor:pointer;font-size:.9rem;margin-bottom:20px;transition:.3s}
+.back-btn:hover{background:rgba(255,255,255,.25)}
+@media(max-width:400px){.opts{grid-template-columns:1fr}.menu-grid{grid-template-columns:1fr}.fan-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen active" id="loginScreen">
+  <div class="card">
+    <div class="logo">🌿</div>
+    <h1>Biologiya Test</h1>
+    <p class="sub">Bilimingizni sinab ko'ring!</p>
+    <input type="text" id="nameInput" placeholder="Ismingiz" />
+    <input type="text" id="surnameInput" placeholder="Familiyangiz" />
+    <button class="btn btn-green" onclick="login()">▶️ Kirish</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="homeScreen">
+  <div class="home-header">
+    <div style="font-size:2.5rem">🌿</div>
+    <h1>Biologiya Test</h1>
+  </div>
+  <div class="user-info">
+    <div>
+      <div class="name" id="userName">-</div>
+      <div style="font-size:.75rem;color:rgba(255,255,255,.65)">Foydalanuvchi</div>
+    </div>
+    <div>
+      <div style="font-size:.7rem;color:rgba(255,255,255,.65)">Ball</div>
+      <div class="score" id="userScore">0</div>
+    </div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card" onclick="showFanlar()">
+      <div class="icon">📝</div>
+      <div class="title">Test</div>
+      <div class="desc">Bilimingizni sinang</div>
+    </div>
+    <div class="menu-card" onclick="showTop()">
+      <div class="icon">🏆</div>
+      <div class="title">Reyting</div>
+      <div class="desc">Top o'yinchilar</div>
+    </div>
+    <div class="menu-card" onclick="showStats()">
+      <div class="icon">📊</div>
+      <div class="title">Statistika</div>
+      <div class="desc">Sizning natijalar</div>
+    </div>
+    <div class="menu-card" onclick="logout()">
+      <div class="icon">🚪</div>
+      <div class="title">Chiqish</div>
+      <div class="desc">Hisobdan chiqish</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAN TANLASH -->
+<div class="screen" id="fanScreen">
+  <button class="back-btn" onclick="showScreen('homeScreen')">← Orqaga</button>
+  <h2 style="margin-bottom:20px;font-size:1.5rem">📚 Fan tanlang</h2>
+  <div class="fan-grid">
+    <div class="fan-card" onclick="startTest('biologiya')"><div class="fi">🌿</div><div class="fn">Biologiya</div></div>
+    <div class="fan-card" onclick="startTest('matematika')"><div class="fi">🧮</div><div class="fn">Matematika</div></div>
+    <div class="fan-card" onclick="startTest('geografiya')"><div class="fi">🌍</div><div class="fn">Geografiya</div></div>
+    <div class="fan-card" onclick="startTest('tarix')"><div class="fi">🏛️</div><div class="fn">Tarix</div></div>
+    <div class="fan-card" onclick="startTest('fizika')"><div class="fi">🔬</div><div class="fn">Fizika</div></div>
+    <div class="fan-card" onclick="startTest('kimyo')"><div class="fi">🧪</div><div class="fn">Kimyo</div></div>
+    <div class="fan-card" onclick="startTest('ingliz')"><div class="fi">🌐</div><div class="fn">Ingliz tili</div></div>
+    <div class="fan-card" onclick="startTest('ona_tili')"><div class="fi">📖</div><div class="fn">Ona tili</div></div>
+  </div>
+</div>
+
+<!-- TEST -->
+<div class="screen" id="testScreen">
+  <div class="test-header">
+    <div class="hud">
+      <div class="hud-box"><div class="lbl">Ball</div><div class="val" id="tScore">0</div></div>
+      <div class="hud-box"><div class="lbl">Savol</div><div class="val" id="tNum">1/10</div></div>
+      <div class="hud-box"><div class="lbl">To'g'ri</div><div class="val" id="tCorrect">0</div></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="tProgress" style="width:0%"></div></div>
+  </div>
+  <div class="q-box">
+    <div class="q-num" id="qNum">1-savol</div>
+    <div class="q-text" id="qText">Savol...</div>
+  </div>
+  <div class="opts" id="optsGrid"></div>
+</div>
+
+<!-- NATIJA -->
+<div class="screen" id="resultScreen">
+  <div class="result-box">
+    <div class="result-emoji" id="resEmoji">🏆</div>
+    <div style="font-size:1.5rem;font-weight:700;margin-bottom:5px" id="resTitle">Ajoyib!</div>
+    <div class="result-score" id="resScore">0</div>
+    <div style="color:rgba(255,255,255,.7);margin-bottom:5px">ball</div>
+    <div class="result-stars" id="resStars">⭐⭐⭐</div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="sn" id="resCorrect">0</div><div class="sl">✅ To'g'ri</div></div>
+      <div class="stat-box"><div class="sn" id="resWrong">0</div><div class="sl">❌ Noto'g'ri</div></div>
+      <div class="stat-box"><div class="sn" id="resPct">0%</div><div class="sl">📊 Foiz</div></div>
+    </div>
+    <button class="btn btn-green" onclick="showFanlar()" style="margin-bottom:10px">🔄 Qayta o'ynash</button>
+    <button class="btn btn-outline" onclick="showScreen('homeScreen')">🏠 Bosh sahifa</button>
+  </div>
+</div>
+
+<!-- REYTING -->
+<div class="screen" id="topScreen">
+  <button class="back-btn" onclick="showScreen('homeScreen')">← Orqaga</button>
+  <h2 style="margin-bottom:20px;font-size:1.5rem">🏆 TOP Reyting</h2>
+  <div class="top-list" id="topList"></div>
+</div>
+
+<!-- STATISTIKA -->
+<div class="screen" id="statsScreen">
+  <button class="back-btn" onclick="showScreen('homeScreen')">← Orqaga</button>
+  <h2 style="margin-bottom:20px;font-size:1.5rem">📊 Statistika</h2>
+  <div class="card" id="statsCard"></div>
+</div>
+
+<script>
+var QUESTIONS = {
+  biologiya:[
+    {q:"Fotosintez qaysi organoidda?",opts:["Mitoxondriya","Xloroplast","Ribosoma","Vakuola"],a:1},
+    {q:"Hujayraning boshqaruv markazi?",opts:["Sitoplazma","Membrana","Yadro","Vakuola"],a:2},
+    {q:"Fotosintezda qaysi gaz ajraladi?",opts:["Azot","CO2","Kislorod","Vodorod"],a:2},
+    {q:"O'simlik hujayrasida hayvondan farqi?",opts:["Yadro yo'q","Xloroplast bor","Membrana yo'q","Ribosoma yo'q"],a:1},
+    {q:"Energiya qayerda ishlab chiqariladi?",opts:["Yadro","Vakuola","Mitoxondriya","Plastida"],a:2},
+    {q:"Biologiya so'zi qaysi tildan?",opts:["Lotin","Arab","Yunon","Ingliz"],a:2},
+    {q:"Oziq zanjirida birinchi bo'g'in?",opts:["Yirtqichlar","O'txo'rlar","O'simliklar","Zamburug'lar"],a:2},
+    {q:"Ildizning asosiy vazifasi?",opts:["Fotosintez","Ko'payish","Suv va oziq so'rish","Nafas olish"],a:2},
+    {q:"Gul nima uchun kerak?",opts:["Fotosintez","Nafas olish","Ko'payish","Suv so'rish"],a:2},
+    {q:"Bargning yashil rangi nimaga bog'liq?",opts:["Xantofill","Karotin","Xlorofill","Antosian"],a:2},
+    {q:"Bir pallali o'simliklarda nechta palla?",opts:["1 ta","2 ta","3 ta","4 ta"],a:0},
+    {q:"Qaysi o'simlik ikki pallali?",opts:["Makkajo'xori","Bug'doy","Loviya","Arpa"],a:2},
+    {q:"Biosfera nima?",opts:["Faqat dengizlar","Tirik organizmlar yashaydigan qobiq","Faqat o'rmonlar","Atmosfera"],a:1},
+    {q:"Mutualizm misoli?",opts:["Bo'ri va qo'y","Ari va gul","Mushuk va sichqon","Burgut va quyon"],a:1},
+    {q:"Ekologiya neni o'rganadi?",opts:["Faqat hayvonlar","Tirik organizmlar va muhit","Faqat o'simliklar","Faqat insonlar"],a:1},
+  ],
+  matematika:[
+    {q:"2 + 2 = ?",opts:["3","4","5","6"],a:1},
+    {q:"5 x 5 = ?",opts:["20","30","25","15"],a:2},
+    {q:"10 - 3 = ?",opts:["5","6","7","8"],a:2},
+    {q:"3 x 7 = ?",opts:["18","21","24","27"],a:1},
+    {q:"100 / 4 = ?",opts:["20","25","30","40"],a:1},
+    {q:"15 + 27 = ?",opts:["40","41","42","43"],a:2},
+    {q:"8 x 8 = ?",opts:["56","60","64","72"],a:2},
+    {q:"50 - 18 = ?",opts:["28","30","32","34"],a:2},
+    {q:"9 x 6 = ?",opts:["48","52","54","56"],a:2},
+    {q:"144 / 12 = ?",opts:["10","11","12","13"],a:2},
+  ],
+  geografiya:[
+    {q:"O'zbekistonning poytaxti?",opts:["Samarqand","Buxoro","Toshkent","Namangan"],a:2},
+    {q:"Dunyodagi eng katta okean?",opts:["Atlantika","Hind","Tinch","Arktika"],a:2},
+    {q:"Dunyodagi eng baland tog'?",opts:["K2","Everest","Elbrus","Kilimanjaro"],a:1},
+    {q:"O'zbekiston qaysi qit'ada?",opts:["Afrika","Yevropa","Osiyo","Amerika"],a:2},
+    {q:"Amudaryo qayerga quyiladi?",opts:["Kaspiy","Qora dengiz","Orol dengizi","Fors ko'rfazi"],a:2},
+    {q:"Dunyodagi eng uzun daryo?",opts:["Amazonka","Nil","Yanszi","Volga"],a:1},
+    {q:"O'zbekistonda nechta viloyat?",opts:["10","12","14","13"],a:3},
+  ],
+  tarix:[
+    {q:"Amir Temur qaysi yili tug'ilgan?",opts:["1320","1336","1350","1370"],a:1},
+    {q:"O'zbekiston mustaqilligini qaysi yili oldi?",opts:["1989","1990","1991","1992"],a:2},
+    {q:"Temuriylar davlatining poytaxti?",opts:["Buxoro","Samarqand","Hirot","Toshkent"],a:1},
+    {q:"Al-Xorazmiy kim?",opts:["Shifokor","Matematik","Shoir","Sarkarda"],a:1},
+    {q:"Ibn Sino qaysi asar muallifi?",opts:["Shahnoma","Tibb qonunlari","Boburnoma","Devoni Lug'ot"],a:1},
+  ],
+  fizika:[
+    {q:"Yorug'lik tezligi (km/s)?",opts:["200,000","300,000","400,000","500,000"],a:1},
+    {q:"Suv necha gradusda qaynaydi?",opts:["90","95","100","105"],a:2},
+    {q:"Gravitatsiya qonunini kim kashf etgan?",opts:["Eynshteyn","Nyuton","Galiley","Faradey"],a:1},
+    {q:"1 kVt = ? Vt",opts:["100","500","1000","10000"],a:2},
+    {q:"Elektr toki birligi?",opts:["Volt","Vatt","Amper","Om"],a:2},
+  ],
+  kimyo:[
+    {q:"Suvning kimyoviy formulasi?",opts:["CO2","H2O","O2","NaCl"],a:1},
+    {q:"Osh tuzi formulasi?",opts:["KCl","MgCl2","NaCl","CaCl2"],a:2},
+    {q:"Kislorodning atom raqami?",opts:["6","7","8","9"],a:2},
+    {q:"Oltin elementining belgisi?",opts:["Ag","Fe","Au","Cu"],a:2},
+    {q:"Temir elementining belgisi?",opts:["Fe","Ti","Ni","Cr"],a:0},
+  ],
+  ingliz:[
+    {q:"'Apple' o'zbekcha?",opts:["Nok","Olcha","Olma","Gilos"],a:2},
+    {q:"'School' o'zbekcha?",opts:["Uy","Maktab","Do'kon","Shifoxona"],a:1},
+    {q:"'Book' o'zbekcha?",opts:["Qalam","Daftar","Kitob","Stol"],a:2},
+    {q:"'Water' o'zbekcha?",opts:["Olov","Havo","Suv","Tuproq"],a:2},
+    {q:"'Cat' o'zbekcha?",opts:["It","Mushuk","Qush","Baliq"],a:1},
+    {q:"'Mother' o'zbekcha?",opts:["Ota","Aka","Ona","Singl"],a:2},
+    {q:"'Good morning' o'zbekcha?",opts:["Xayr","Salom kechqurun","Hayrli tong","Rahmat"],a:2},
+  ],
+  ona_tili:[
+    {q:"O'zbek alifbosida nechta harf?",opts:["26","29","32","35"],a:1},
+    {q:"Fe'lning zamonlari nechta?",opts:["2","3","4","5"],a:1},
+    {q:"Ot so'z turkumiga misol?",opts:["Yurmoq","Katta","Kitob","Tez"],a:2},
+    {q:"Sifatning savoli?",opts:["Kim? Nima?","Qanday? Qanaqa?","Qachon?","Qaerda?"],a:1},
+    {q:"Ko'plik qo'shimchasi?",opts:["-chi","-lar","-mi","-dir"],a:1},
+  ]
+};
+
+var currentUser = null;
+var allUsers = JSON.parse(localStorage.getItem('bioTestUsers') || '[]');
+var testState = {};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function login() {
+  var name = document.getElementById('nameInput').value.trim();
+  var surname = document.getElementById('surnameInput').value.trim();
+  if (!name || !surname) { alert('Ism va familiyangizni kiriting!'); return; }
+  var fullName = name + ' ' + surname;
+  var existing = allUsers.find(function(u){return u.name===fullName;});
+  if (!existing) {
+    existing = {name:fullName, score:0, correct:0, wrong:0, tests:0};
+    allUsers.push(existing);
+    saveUsers();
+  }
+  currentUser = existing;
+  updateHome();
+  showScreen('homeScreen');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('nameInput').value='';
+  document.getElementById('surnameInput').value='';
+  showScreen('loginScreen');
+}
+
+function updateHome() {
+  if (!currentUser) return;
+  document.getElementById('userName').textContent = currentUser.name;
+  document.getElementById('userScore').textContent = currentUser.score;
+}
+
+function showFanlar() { showScreen('fanScreen'); }
+
+function startTest(fan) {
+  var pool = QUESTIONS[fan].slice();
+  shuffle(pool);
+  var qs = pool.slice(0, Math.min(10, pool.length));
+  qs.forEach(function(q){
+    var correct = q.opts[q.a];
+    var opts = q.opts.slice();
+    shuffle(opts);
+    q._opts = opts;
+    q._a = opts.indexOf(correct);
+  });
+  testState = {fan:fan, qs:qs, idx:0, score:0, correct:0, wrong:0};
+  showScreen('testScreen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var s = testState;
+  var q = s.qs[s.idx];
+  var total = s.qs.length;
+  document.getElementById('tScore').textContent = s.score;
+  document.getElementById('tNum').textContent = (s.idx+1)+'/'+total;
+  document.getElementById('tCorrect').textContent = s.correct;
+  document.getElementById('tProgress').style.width = (s.idx/total*100)+'%';
+  document.getElementById('qNum').textContent = (s.idx+1)+'-savol';
+  document.getElementById('qText').textContent = q.q;
+  var grid = document.getElementById('optsGrid');
+  grid.innerHTML = '';
+  var labels = ['A','B','C','D'];
+  q._opts.forEach(function(opt,i){
+    var btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = labels[i]+') '+opt;
+    btn.onclick = function(){answer(i, q._a, btn);};
+    grid.appendChild(btn);
+  });
+}
+
+function answer(chosen, correct, btn) {
+  document.querySelectorAll('.opt-btn').forEach(function(b){b.disabled=true;});
+  var pts = 10 * (testState.idx + 1);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    testState.score += pts;
+    testState.correct++;
+  } else {
+    btn.classList.add('wrong');
+    testState.score = Math.max(0, testState.score - 5);
+    testState.wrong++;
+    document.querySelectorAll('.opt-btn')[correct].classList.add('correct');
+  }
+  setTimeout(function(){
+    testState.idx++;
+    if (testState.idx >= testState.qs.length) showResult();
+    else renderQuestion();
+  }, 900);
+}
+
+function showResult() {
+  var s = testState;
+  var total = s.correct + s.wrong;
+  var pct = total > 0 ? Math.round(s.correct/total*100) : 0;
+  var emoji, title, stars;
+  if (pct>=90){emoji='🏆';title='Ustoz darajasi!';stars='⭐⭐⭐';}
+  else if(pct>=70){emoji='🥇';title='Yaxshi natija!';stars='⭐⭐';}
+  else if(pct>=50){emoji='👍';title='Davom eting!';stars='⭐';}
+  else{emoji='📚';title='Ko\'proq o\'qing!';stars='🌱';}
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resScore').textContent=s.score;
+  document.getElementById('resStars').textContent=stars;
+  document.getElementById('resCorrect').textContent=s.correct;
+  document.getElementById('resWrong').textContent=s.wrong;
+  document.getElementById('resPct').textContent=pct+'%';
+  // Foydalanuvchini yangilash
+  currentUser.score += s.score;
+  currentUser.correct += s.correct;
+  currentUser.wrong += s.wrong;
+  currentUser.tests++;
+  saveUsers();
+  updateHome();
+  showScreen('resultScreen');
+}
+
+function showTop() {
+  var sorted = allUsers.slice().sort(function(a,b){return b.score-a.score;});
+  var medals = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+  var html = '';
+  if (sorted.length === 0) {
+    html = '<div style="text-align:center;color:rgba(255,255,255,.6);padding:30px">Hali hech kim ro\'yxatdan o\'tmagan!</div>';
+  }
+  sorted.slice(0,10).forEach(function(u,i){
+    var isMe = currentUser && u.name === currentUser.name;
+    html += '<div class="top-item'+(isMe?' me':'')+'">'+
+      '<div class="top-medal">'+(medals[i]||'#'+(i+1))+'</div>'+
+      '<div class="top-info">'+
+        '<div class="top-name">'+u.name+(isMe?' (Siz)':'')+'</div>'+
+        '<div class="top-stats">✅ '+u.correct+' to\'g\'ri  ❌ '+u.wrong+' noto\'g\'ri  📝 '+u.tests+' test</div>'+
+      '</div>'+
+      '<div class="top-score">'+u.score+'</div>'+
+    '</div>';
+  });
+  document.getElementById('topList').innerHTML = html;
+  showScreen('topScreen');
+}
+
+function showStats() {
+  if (!currentUser) return;
+  var total = currentUser.correct + currentUser.wrong;
+  var pct = total > 0 ? Math.round(currentUser.correct/total*100) : 0;
+  document.getElementById('statsCard').innerHTML =
+    '<div style="text-align:center;margin-bottom:20px"><div style="font-size:3rem">📊</div><div style="font-size:1.3rem;font-weight:700;margin-top:5px">'+currentUser.name+'</div></div>'+
+    '<div class="stats-grid">'+
+      '<div class="stat-box"><div class="sn">'+currentUser.score+'</div><div class="sl">💰 Ball</div></div>'+
+      '<div class="stat-box"><div class="sn">'+currentUser.tests+'</div><div class="sl">📝 Testlar</div></div>'+
+      '<div class="stat-box"><div class="sn">'+pct+'%</div><div class="sl">📊 Foiz</div></div>'+
+      '<div class="stat-box"><div class="sn">'+currentUser.correct+'</div><div class="sl">✅ To\'g\'ri</div></div>'+
+      '<div class="stat-box"><div class="sn">'+currentUser.wrong+'</div><div class="sl">❌ Noto\'g\'ri</div></div>'+
+      '<div class="stat-box"><div class="sn">'+(total>0?Math.round(currentUser.score/currentUser.tests):0)+'</div><div class="sl">⭐ O\'rtacha</div></div>'+
+    '</div>';
+  showScreen('statsScreen');
+}
+
+function saveUsers() { localStorage.setItem('bioTestUsers', JSON.stringify(allUsers)); }
+
+// PWA Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js');
+}
+
+function shuffle(arr) {
+  for (var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  return arr;
+}
+
+// Har 5 daqiqada bildirishnoma
+setInterval(function(){
+  if(currentUser){
+    var notif = document.createElement('div');
+    notif.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(82,183,136,.95);color:#fff;padding:14px 24px;border-radius:14px;font-weight:700;font-size:1rem;z-index:999;box-shadow:0 5px 20px rgba(0,0,0,.3);text-align:center;cursor:pointer';
+    notif.textContent = '🔔 Yangi test sizni kutmoqda! Bilimingizni sinang!';
+    notif.onclick = function(){ showFanlar(); document.body.removeChild(notif); };
+    document.body.appendChild(notif);
+    setTimeout(function(){ if(notif.parentNode) document.body.removeChild(notif); }, 5000);
+  }
+}, 300000);
+</script>
+</body>
+</html>
